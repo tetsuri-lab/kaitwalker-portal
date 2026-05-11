@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAIT Walker 教職員版</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+  <style>
+    /* =============================================
+       リセット・CSS変数
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --kait-blue:       #1a50a0;
+      --kait-blue-dark:  #133880;
+      --kait-blue-light: #e6edf8;
+      --kait-blue-mid:   #b5cdf0;
+      --kait-black:      #1a1a1a;
+
+      --bg-primary:   #ffffff;
+      --bg-secondary: #f5f5f4;
+      --bg-tertiary:  #eeede9;
+
+      --text-primary:   #1a1a1a;
+      --text-secondary: #555550;
+      --text-tertiary:  #888780;
+
+      --border-light: rgba(0,0,0,0.10);
+
+      --radius-md: 8px;
+      --radius-lg: 12px;
+
+      --topbar-h: 52px;
+      --tabbar-h: 60px;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+    /* =============================================
+       トップバー（共通）
+    ============================================= */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--topbar-h);
+      background: var(--kait-blue);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      z-index: 200;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.20);
+    }
+
+    .topbar-logo {
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-logo i { font-size: 20px; }
+
+    .topbar-logo .logo-sub {
+      font-size: 10px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.65);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .topbar-spacer { flex: 1; }
+
+    .topbar-icons {
+      display: flex;
+      gap: 12px;
+      color: rgba(255,255,255,0.75);
+      font-size: 20px;
+    }
+
+    .topbar-icons i { cursor: pointer; }
+    .topbar-icons i:hover { color: #fff; }
+
+    /* ハンバーガーボタン（スマホのみ表示） */
+    .btn-hamburger {
+      color: rgba(255,255,255,0.85);
+      font-size: 22px;
+      display: none;
+      align-items: center;
+      padding: 4px;
+    }
+
+    /* =============================================
+       PC レイアウト（768px以上）
+    ============================================= */
+    .pc-layout {
+      display: grid;
+      grid-template-columns: 210px 1fr 210px;
+      min-height: 100vh;
+      padding-top: var(--topbar-h);
+    }
+
+    /* 左パネル（PC） */
+    .left-panel {
+      background: var(--bg-secondary);
+      border-right: 0.5px solid var(--border-light);
+      padding: 14px 10px;
+      overflow-y: auto;
+      position: sticky;
+      top: var(--topbar-h);
+      height: calc(100vh - var(--topbar-h));
+    }
+
+    /* メインコンテンツ（PC） */
+    .main-content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--bg-tertiary);
+    }
+
+    /* 右ナビ（PC） */
+    .right-nav {
+      background: var(--kait-black);
+      overflow-y: auto;
+      position: sticky;
+      top: var(--topbar-h);
+      height: calc(100vh - var(--topbar-h));
+    }
+
+    /* =============================================
+       スマホ レイアウト（767px以下）
+    ============================================= */
+    @media (max-width: 767px) {
+      .pc-layout {
+        display: block;
+        padding-top: var(--topbar-h);
+        padding-bottom: var(--tabbar-h);
+      }
+
+      .left-panel { display: none; }   /* 左パネルは非表示（タブバーで代替） */
+
+      .main-content {
+        padding: 12px;
+        gap: 12px;
+      }
+
+      .right-nav {
+        display: none;                 /* ドロワーで代替 */
+        position: fixed;
+        top: var(--topbar-h);
+        right: 0;
+        bottom: 0;
+        width: 72%;
+        max-width: 300px;
+        z-index: 300;
+        overflow-y: auto;
+        height: auto;
+      }
+
+      .right-nav.drawer-open { display: block; }
+
+      .drawer-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.45);
+        z-index: 250;
+      }
+
+      .drawer-overlay.active { display: block; }
+
+      .btn-hamburger { display: flex; }
+
+      /* スマホ用：2カラムをシングルカラムに */
+      .two-col { grid-template-columns: 1fr !important; }
+
+      /* スマホ用：クイックグリッドを4列に */
+      .mobile-quick-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 0;
+      }
+
+      .mobile-quick-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        background: var(--bg-primary);
+        border: 0.5px solid var(--border-light);
+        border-radius: var(--radius-md);
+        padding: 10px 4px 8px;
+        font-size: 10px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        text-align: center;
+        line-height: 1.3;
+      }
+
+      .mobile-quick-item i {
+        font-size: 22px;
+        color: var(--kait-blue);
+      }
+
+      .mobile-quick-item:active { background: var(--kait-blue-light); }
+
+      /* スマホ用：ニュースバッジ */
+      .news-date { min-width: 44px; font-size: 10px; }
+    }
+
+    /* =============================================
+       タブバー（スマホのみ）
+    ============================================= */
+    .tab-bar {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--tabbar-h);
+      background: var(--bg-primary);
+      border-top: 0.5px solid var(--border-light);
+      z-index: 200;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+    }
+
+    .tab-bar-inner {
+      display: flex;
+      height: 100%;
+    }
+
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      padding-bottom: 4px;
+    }
+
+    .tab-item i { font-size: 22px; }
+
+    .tab-item.active {
+      color: var(--kait-blue);
+      font-weight: 600;
+    }
+
+    .tab-item.active i { color: var(--kait-blue); }
+
+    @media (max-width: 767px) {
+      .tab-bar { display: block; }
+    }
+
+    /* =============================================
+       左パネル 共通パーツ
+    ============================================= */
+    .weather-box {
+      background: var(--kait-blue);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .weather-box i { font-size: 22px; color: rgba(255,255,255,0.90); }
+    .weather-temp { font-size: 20px; font-weight: 600; color: #fff; line-height: 1.2; }
+    .weather-label { font-size: 10px; color: rgba(255,255,255,0.60); margin-top: 2px; }
+
+    .lp-section-title {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+
+    .lp-section { margin-bottom: 16px; }
+
+    .lp-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--text-primary);
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      margin-bottom: 4px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .lp-btn:hover, .lp-btn:active {
+      border-color: var(--kait-blue-mid);
+      background: var(--kait-blue-light);
+      color: var(--kait-blue-dark);
+    }
+
+    .lp-btn i { font-size: 15px; color: var(--kait-blue); flex-shrink: 0; }
+
+    /* =============================================
+       メインコンテンツ 共通パーツ
+    ============================================= */
+    .alert-banner {
+      background: #fff8e1;
+      border: 0.5px solid #f0c040;
+      border-left: 3px solid #e6a800;
+      padding: 10px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .alert-banner i { color: #b87e00; font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+    .alert-banner p { font-size: 12px; color: #7a5400; line-height: 1.6; }
+    .alert-banner strong { font-weight: 600; }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-label i { font-size: 14px; margin-right: 4px; vertical-align: -2px; }
+
+    .section-label a {
+      font-size: 11px;
+      color: var(--kait-blue);
+      cursor: pointer;
+    }
+
+    .news-card {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      border-top: 3px solid var(--kait-blue);
+      padding: 12px 14px;
+    }
+
+    .news-item {
+      display: flex;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 0.5px solid var(--border-light);
+      align-items: flex-start;
+    }
+
+    .news-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .news-date { font-size: 11px; color: var(--text-tertiary); min-width: 56px; padding-top: 1px; flex-shrink: 0; }
+
+    .news-badge {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+      min-width: 42px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .badge-kyomu { background: var(--kait-blue-light); color: var(--kait-blue-dark); }
+    .badge-shomu  { background: #e8e8e8; color: #333; }
+    .badge-zaimu  { background: #faeeda; color: #854f0b; }
+    .badge-info   { background: #f0f0f0; color: #555; }
+
+    .news-text { font-size: 12px; color: var(--text-primary); line-height: 1.6; flex: 1; cursor: pointer; }
+    .news-text:hover { color: var(--kait-blue); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .mini-card {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      border-top: 3px solid var(--kait-blue);
+      padding: 12px 14px;
+    }
+
+    .cal-item { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; border-bottom: 0.5px solid var(--border-light); }
+    .cal-item:last-child { border-bottom: none; }
+
+    .cal-date-box { background: var(--kait-blue); color: #fff; border-radius: 5px; width: 32px; text-align: center; padding: 3px 0; flex-shrink: 0; }
+    .cal-day { font-size: 15px; font-weight: 600; line-height: 1.2; }
+    .cal-mon { font-size: 9px; opacity: 0.8; }
+    .cal-text { font-size: 12px; color: var(--text-primary); line-height: 1.4; padding-top: 2px; }
+    .cal-sub { font-size: 10px; color: var(--text-tertiary); margin-top: 1px; }
+
+    .link-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    .link-chip {
+      background: var(--kait-blue-light);
+      border: 0.5px solid var(--kait-blue-mid);
+      border-radius: var(--radius-md);
+      padding: 6px 8px;
+      font-size: 11px;
+      color: var(--kait-blue-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .link-chip:hover, .link-chip:active { background: var(--kait-blue-mid); }
+    .link-chip i { font-size: 14px; color: var(--kait-blue); }
+
+    /* =============================================
+       右ナビ アコーディオン（共通）
+    ============================================= */
+    .acc-group { border-bottom: 0.5px solid rgba(255,255,255,0.08); }
+
+    .acc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .acc-header:hover { background: rgba(255,255,255,0.06); }
+    .acc-header.open { background: rgba(26,80,160,0.28); }
+
+    .acc-header-left { display: flex; align-items: center; gap: 8px; }
+    .acc-header-left i { font-size: 16px; color: var(--kait-blue-mid); }
+    .acc-title { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); }
+
+    .acc-chevron {
+      font-size: 14px;
+      color: rgba(255,255,255,0.35);
+      transition: transform 0.22s ease;
+      flex-shrink: 0;
+    }
+
+    .acc-header.open .acc-chevron { transform: rotate(180deg); }
+
+    .acc-body { overflow: hidden; max-height: 0; transition: max-height 0.25s ease; }
+    .acc-body.open { max-height: 600px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px 8px 24px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.55);
+      cursor: pointer;
+      border-left: 2px solid transparent;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .nav-item:hover, .nav-item:active { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.90); }
+    .nav-item.active { border-left-color: var(--kait-blue-mid); background: rgba(26,80,160,0.22); color: #fff; font-weight: 600; }
+    .nav-item i { font-size: 14px; flex-shrink: 0; }
+
+    /* ドロワー閉じるボタン（スマホのみ） */
+    .drawer-close {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 16px;
+      color: rgba(255,255,255,0.60);
+      font-size: 13px;
+      cursor: pointer;
+      border-bottom: 0.5px solid rgba(255,255,255,0.12);
+    }
+
+    .drawer-close i { font-size: 18px; }
+
+    @media (max-width: 767px) {
+      .drawer-close { display: flex; }
+    }
+
+    /* =============================================
+       スクロールバー
+    ============================================= */
+    .left-panel::-webkit-scrollbar,
+    .main-content::-webkit-scrollbar,
+    .right-nav::-webkit-scrollbar { width: 4px; }
+
+    .left-panel::-webkit-scrollbar-thumb,
+    .main-content::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 4px; }
+    .right-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- ===== ドロワー オーバーレイ ===== -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+
+<!-- ===== トップバー ===== -->
+<header class="topbar">
+  <div class="topbar-logo">
+    <i class="ti ti-school"></i>
+    <span>
+      KAIT Walker
+      <span class="logo-sub">神奈川工科大学 教職員版</span>
+    </span>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-icons">
+    <i class="ti ti-search" title="検索"></i>
+    <i class="ti ti-bell" title="通知"></i>
+    <i class="ti ti-user-circle" title="マイページ"></i>
+  </div>
+  <!-- ハンバーガー（スマホのみ表示） -->
+  <button class="btn-hamburger" id="btnHamburger" aria-label="メニューを開く">
+    <i class="ti ti-menu-2"></i>
+  </button>
+</header>
+
+<!-- ===== PC レイアウト ===== -->
+<div class="pc-layout">
+
+  <!-- ===== 左パネル（PC） ===== -->
+  <aside class="left-panel">
+    <div class="weather-box">
+      <i class="ti ti-sun"></i>
+      <div class="weather-temp">23°C</div>
+      <div class="weather-label">厚木市・本日</div>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-section-title">よく使うメニュー</div>
+      <a class="lp-btn" href="#"><i class="ti ti-clock"></i>出退勤ログイン</a>
+      <a class="lp-btn" href="#"><i class="ti ti-receipt"></i>給与明細ログイン</a>
+      <a class="lp-btn" href="#"><i class="ti ti-device-desktop"></i>出席管理システム</a>
+      <a class="lp-btn" href="#"><i class="ti ti-credit-card"></i>Web財務操作</a>
+      <a class="lp-btn" href="#"><i class="ti ti-plane"></i>Web旅費システム</a>
+      <a class="lp-btn" href="#"><i class="ti ti-file-text"></i>電子申請（稟議）</a>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-section-title">学長ページ</div>
+      <a class="lp-btn" href="#"><i class="ti ti-speakerphone"></i>教職員への報告</a>
+      <a class="lp-btn" href="#"><i class="ti ti-chart-bar"></i>中期計画（2026-30）</a>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-section-title">各種委員会</div>
+      <a class="lp-btn" href="#"><i class="ti ti-users"></i>研究推進機構</a>
+      <a class="lp-btn" href="#"><i class="ti ti-shield"></i>情報セキュリティ</a>
+      <a class="lp-btn" href="#"><i class="ti ti-scale"></i>研究コンプライアンス</a>
+      <a class="lp-btn" href="#"><i class="ti ti-heart-handshake"></i>ハラスメント相談</a>
+    </div>
+
+    <div class="lp-section">
+      <div class="lp-section-title">学内リンク</div>
+      <a class="lp-btn" href="#"><i class="ti ti-building-library"></i>図書館</a>
+      <a class="lp-btn" href="#"><i class="ti ti-microscope"></i>情報教育研究センター</a>
+      <a class="lp-btn" href="#"><i class="ti ti-bulb"></i>教育開発センター</a>
+      <a class="lp-btn" href="#"><i class="ti ti-building"></i>IR・企画推進室</a>
+    </div>
+  </aside>
+
+  <!-- ===== メインコンテンツ ===== -->
+  <main class="main-content">
+
+    <!-- アラートバナー -->
+    <div class="alert-banner">
+      <i class="ti ti-alert-triangle"></i>
+      <p><strong>【重要】</strong> 2026年度時間割の最終確認期限は5月15日（木）です。教務課システムよりご確認ください。</p>
+    </div>
+
+    <!-- スマホのみ：クイックアクセスグリッド -->
+    <div class="mobile-quick-grid" id="mobileQuickGrid" style="display:none;">
+      <a class="mobile-quick-item" href="#"><i class="ti ti-clock"></i>出退勤</a>
+      <a class="mobile-quick-item" href="#"><i class="ti ti-receipt"></i>給与明細</a>
+      <a class="mobile-quick-item" href="#"><i class="ti ti-device-desktop"></i>出席管理</a>
+      <a class="mobile-quick-item" href="#"><i class="ti ti-credit-card"></i>Web財務</a>
+      <a class="mobile-quick-item" href="#"><i class="ti ti-plane"></i>旅費申請</a>
+      <a class="mobile-quick-item" href="#"><i class="ti ti-presentation"></i>シラバス</a>
+      <a class="mobile-quick-item" href="#"><i class="ti ti-file-text"></i>電子稟議</a>
+      <a class="mobile-quick-item" href="#"><i class="ti ti-users"></i>学生情報</a>
+    </div>
+
+    <!-- お知らせ -->
+    <div>
+      <div class="section-label">
+        <span><i class="ti ti-speakerphone"></i>お知らせ</span>
+        <a href="#">すべて表示 →</a>
+      </div>
+      <div class="news-card">
+        <div class="news-item">
+          <div class="news-date">5/7（水）</div>
+          <span class="news-badge badge-kyomu">教務</span>
+          <div class="news-text">2026年度前期 休講・補講連絡の登録について（締切：5/10）</div>
+        </div>
+        <div class="news-item">
+          <div class="news-date">5/7（水）</div>
+          <span class="news-badge badge-shomu">庶務</span>
+          <div class="news-text">5月期給与明細の確認が可能になりました（Web給与明細システム）</div>
+        </div>
+        <div class="news-item">
+          <div class="news-date">5/6（火）</div>
+          <span class="news-badge badge-zaimu">財務</span>
+          <div class="news-text">科研費応募資格確認の結果を財務課ポータルに掲示しました</div>
+        </div>
+        <div class="news-item">
+          <div class="news-date">5/2（金）</div>
+          <span class="news-badge badge-kyomu">教務</span>
+          <div class="news-text">前期中間試験の実施方針について（各学科へ連絡済み）</div>
+        </div>
+        <div class="news-item">
+          <div class="news-date">4/28（月）</div>
+          <span class="news-badge badge-info">全学</span>
+          <div class="news-text">GW期間中の施設利用・セキュリティ対応について（管財課）</div>
+        </div>
+        <div class="news-item">
+          <div class="news-date">4/25（金）</div>
+          <span class="news-badge badge-shomu">庶務</span>
+          <div class="news-text">2026年度SD研修（春季）の受講受付を開始しました</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 行事 ＋ よく使うシステム（2カラム） -->
+    <div class="two-col">
+      <div>
+        <div class="section-label">
+          <span><i class="ti ti-calendar-event"></i>直近の行事</span>
+        </div>
+        <div class="mini-card">
+          <div class="cal-item">
+            <div class="cal-date-box"><div class="cal-day">12</div><div class="cal-mon">5月</div></div>
+            <div><div class="cal-text">教授会（拡大）</div><div class="cal-sub">18:00〜 大会議室</div></div>
+          </div>
+          <div class="cal-item">
+            <div class="cal-date-box"><div class="cal-day">15</div><div class="cal-mon">5月</div></div>
+            <div><div class="cal-text">時間割最終確認〆切</div><div class="cal-sub">教務課</div></div>
+          </div>
+          <div class="cal-item">
+            <div class="cal-date-box"><div class="cal-day">19</div><div class="cal-mon">5月</div></div>
+            <div><div class="cal-text">情報セキュリティ委員会</div><div class="cal-sub">14:00〜 第2会議室</div></div>
+          </div>
+          <div class="cal-item">
+            <div class="cal-date-box"><div class="cal-day">28</div><div class="cal-mon">5月</div></div>
+            <div><div class="cal-text">研究コンプライアンス推進委員会</div><div class="cal-sub">学内専用</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">
+          <span><i class="ti ti-grid-dots"></i>よく使うシステム</span>
+        </div>
+        <div class="mini-card">
+          <div class="link-grid">
+            <a class="link-chip" href="#"><i class="ti ti-clock"></i>出退勤</a>
+            <a class="link-chip" href="#"><i class="ti ti-device-desktop"></i>出席管理</a>
+            <a class="link-chip" href="#"><i class="ti ti-receipt"></i>給与明細</a>
+            <a class="link-chip" href="#"><i class="ti ti-credit-card"></i>Web財務</a>
+            <a class="link-chip" href="#"><i class="ti ti-plane"></i>旅費申請</a>
+            <a class="link-chip" href="#"><i class="ti ti-presentation"></i>シラバス</a>
+            <a class="link-chip" href="#"><i class="ti ti-file-text"></i>電子稟議</a>
+            <a class="link-chip" href="#"><i class="ti ti-users"></i>学生情報</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===== 右ナビ（PC固定 ＋ スマホはドロワー） ===== -->
+  <nav class="right-nav" id="rightNav">
+
+    <!-- ドロワー閉じるボタン（スマホのみ表示） -->
+    <div class="drawer-close" id="drawerClose">
+      <i class="ti ti-x"></i>
+      <span>閉じる</span>
+    </div>
+
+    <!-- 全学 -->
+    <div class="acc-group">
+      <div class="acc-header open" data-target="acc-all">
+        <div class="acc-header-left"><i class="ti ti-home"></i><span class="acc-title">全学</span></div>
+        <i class="ti ti-chevron-down acc-chevron"></i>
+      </div>
+      <div class="acc-body open" id="acc-all">
+        <a class="nav-item active" href="#"><i class="ti ti-home"></i>ホーム</a>
+        <a class="nav-item" href="#"><i class="ti ti-calendar"></i>年間行事予定</a>
+        <a class="nav-item" href="#"><i class="ti ti-book"></i>規程集</a>
+        <a class="nav-item" href="#"><i class="ti ti-file-text"></i>電子申請（稟議）</a>
+      </div>
+    </div>
+
+    <!-- 庶務課 -->
+    <div class="acc-group">
+      <div class="acc-header open" data-target="acc-shomu">
+        <div class="acc-header-left"><i class="ti ti-id-badge"></i><span class="acc-title">庶務課</span></div>
+        <i class="ti ti-chevron-down acc-chevron"></i>
+      </div>
+      <div class="acc-body open" id="acc-shomu">
+        <a class="nav-item" href="#"><i class="ti ti-clock"></i>出退勤ログイン</a>
+        <a class="nav-item" href="#"><i class="ti ti-receipt"></i>給与明細</a>
+        <a class="nav-item" href="#"><i class="ti ti-plane"></i>出張申請</a>
+        <a class="nav-item" href="#"><i class="ti ti-users"></i>教員数・補職等</a>
+        <a class="nav-item" href="#"><i class="ti ti-heart"></i>慶弔休暇</a>
+        <a class="nav-item" href="#"><i class="ti ti-id-badge-2"></i>名刺作成依頼</a>
+      </div>
+    </div>
+
+    <!-- 財務課 -->
+    <div class="acc-group">
+      <div class="acc-header" data-target="acc-zaimu">
+        <div class="acc-header-left"><i class="ti ti-currency-yen"></i><span class="acc-title">財務課</span></div>
+        <i class="ti ti-chevron-down acc-chevron"></i>
+      </div>
+      <div class="acc-body" id="acc-zaimu">
+        <a class="nav-item" href="#"><i class="ti ti-credit-card"></i>Web財務操作</a>
+        <a class="nav-item" href="#"><i class="ti ti-calendar-stats"></i>各種支払日</a>
+        <a class="nav-item" href="#"><i class="ti ti-report-money"></i>財務情報の公開</a>
+        <a class="nav-item" href="#"><i class="ti ti-microscope"></i>科研費応募関連</a>
+        <a class="nav-item" href="#"><i class="ti ti-globe"></i>Amazonビジネス</a>
+        <a class="nav-item" href="#"><i class="ti ti-plane"></i>Web旅費システム</a>
+      </div>
+    </div>
+
+    <!-- 教務課 -->
+    <div class="acc-group">
+      <div class="acc-header" data-target="acc-kyomu">
+        <div class="acc-header-left"><i class="ti ti-school"></i><span class="acc-title">教務課</span></div>
+        <i class="ti ti-chevron-down acc-chevron"></i>
+      </div>
+      <div class="acc-body" id="acc-kyomu">
+        <a class="nav-item" href="#"><i class="ti ti-device-desktop"></i>出席管理システム</a>
+        <a class="nav-item" href="#"><i class="ti ti-clock-edit"></i>時間割作成・校正</a>
+        <a class="nav-item" href="#"><i class="ti ti-presentation"></i>シラバス・授業アンケート</a>
+        <a class="nav-item" href="#"><i class="ti ti-clock"></i>教員別時間割</a>
+        <a class="nav-item" href="#"><i class="ti ti-refresh-alert"></i>休講・補講連絡</a>
+        <a class="nav-item" href="#"><i class="ti ti-writing"></i>期末試験</a>
+        <a class="nav-item" href="#"><i class="ti ti-book-upload"></i>教科書注文（2026）</a>
+        <a class="nav-item" href="#"><i class="ti ti-file-description"></i>論文様式</a>
+        <a class="nav-item" href="#"><i class="ti ti-calendar"></i>学年暦</a>
+      </div>
+    </div>
+
+    <!-- 管財課 -->
+    <div class="acc-group">
+      <div class="acc-header" data-target="acc-kanzai">
+        <div class="acc-header-left"><i class="ti ti-building"></i><span class="acc-title">管財課</span></div>
+        <i class="ti ti-chevron-down acc-chevron"></i>
+      </div>
+      <div class="acc-body" id="acc-kanzai">
+        <a class="nav-item" href="#"><i class="ti ti-recycle"></i>リサイクル</a>
+        <a class="nav-item" href="#"><i class="ti ti-leaf"></i>節電お願い</a>
+        <a class="nav-item" href="#"><i class="ti ti-settings"></i>設備管理</a>
+        <a class="nav-item" href="#"><i class="ti ti-bolt"></i>停電・断水</a>
+        <a class="nav-item" href="#"><i class="ti ti-temperature"></i>冷暖房</a>
+      </div>
+    </div>
+
+    <!-- 入試課 -->
+    <div class="acc-group">
+      <div class="acc-header" data-target="acc-nyushi">
+        <div class="acc-header-left"><i class="ti ti-pencil"></i><span class="acc-title">入試課</span></div>
+        <i class="ti ti-chevron-down acc-chevron"></i>
+      </div>
+      <div class="acc-body" id="acc-nyushi">
+        <a class="nav-item" href="#"><i class="ti ti-notes"></i>大学入学共通テスト</a>
+        <a class="nav-item" href="#"><i class="ti ti-map-pin"></i>出身高校情報</a>
+        <a class="nav-item" href="#"><i class="ti ti-file-info"></i>情報提供シート</a>
+      </div>
+    </div>
+
+  </nav>
+
+</div><!-- /pc-layout -->
+
+<!-- ===== タブバー（スマホのみ） ===== -->
+<nav class="tab-bar">
+  <div class="tab-bar-inner">
+    <div class="tab-item active">
+      <i class="ti ti-home"></i>
+      <span>ホーム</span>
+    </div>
+    <div class="tab-item">
+      <i class="ti ti-speakerphone"></i>
+      <span>お知らせ</span>
+    </div>
+    <div class="tab-item" id="tabMenu">
+      <i class="ti ti-layout-grid"></i>
+      <span>メニュー</span>
+    </div>
+    <div class="tab-item">
+      <i class="ti ti-user-circle"></i>
+      <span>マイページ</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== JavaScript ===== -->
+<script>
+  /* --- アコーディオン --- */
+  document.querySelectorAll('.acc-header').forEach(function(header) {
+    header.addEventListener('click', function() {
+      var id   = this.getAttribute('data-target');
+      var body = document.getElementById(id);
+      var open = body.classList.contains('open');
+      body.classList.toggle('open', !open);
+      this.classList.toggle('open', !open);
+    });
+  });
+
+  /* --- ドロワー開閉 --- */
+  var rightNav      = document.getElementById('rightNav');
+  var overlay       = document.getElementById('drawerOverlay');
+  var btnHamburger  = document.getElementById('btnHamburger');
+  var drawerClose   = document.getElementById('drawerClose');
+
+  function openDrawer() {
+    rightNav.classList.add('drawer-open');
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    rightNav.classList.remove('drawer-open');
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  btnHamburger.addEventListener('click', openDrawer);
+  drawerClose.addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+
+  /* タブバーの「メニュー」でもドロワーを開く */
+  var tabMenu = document.getElementById('tabMenu');
+  if (tabMenu) {
+    tabMenu.addEventListener('click', openDrawer);
+  }
+
+  /* --- スマホ時のみクイックグリッドを表示 --- */
+  var mobileGrid = document.getElementById('mobileQuickGrid');
+
+  function applyLayout() {
+    if (window.innerWidth <= 767) {
+      mobileGrid.style.display = 'grid';
+    } else {
+      mobileGrid.style.display = 'none';
+      closeDrawer();
+    }
+  }
+
+  applyLayout();
+  window.addEventListener('resize', applyLayout);
+</script>
+
+</body>
+</html>
